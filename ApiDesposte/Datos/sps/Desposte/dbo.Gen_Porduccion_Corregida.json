@@ -1,0 +1,222 @@
+﻿{
+  "NombreSP": "Gen_Porduccion_Corregida",
+  "BaseDatos": "Desposte",
+  "Esquema": "dbo",
+  "UltimaModificacionSQL": "2026-04-20T12:06:33.753",
+  "FechaGeneracion": "2026-12-07T12:29:29.2226799-05:00",
+  "Modelo": "DeepSeek \u00B7 deepseek-chat",
+  "Diagrama": {
+    "spName": "Gen_Porduccion_Corregida",
+    "esquema": "Desposte.dbo",
+    "badge": "Desposte.dbo \u00B7 GPP variable \u00B7 Plantillas 1332/1333/1449",
+    "subtitulo": "Corrige la producci\u00F3n descontando salidas repetidas y remapeando c\u00F3digos de chuletas",
+    "ultimaModificacion": "2026-04-20T12:06:33",
+    "etapa1_fuentes": {
+      "titulo": "1. Fuentes de datos",
+      "tarjetas": [
+        {
+          "titulo": "Tabla10 (base)",
+          "estiloCabecera": "primary",
+          "joinLabel": "Origen principal",
+          "items": [
+            "Desposte.dbo.Tabla10 b",
+            "Filtro: Fecha entre @Fecha1-14 y @Fecha2\u002B14",
+            "Filtro: plantilla IS NOT NULL y plantilla\u003C\u003E0",
+            "Filtro: grupopuntoproceso = @Gpp",
+            "Copia a #Produccion_Filtrada"
+          ]
+        },
+        {
+          "titulo": "Funci\u00F3n Fechas_OrdeProduccion",
+          "estiloCabecera": "secondary",
+          "joinLabel": "INNER JOIN por GPP\u002BPuntoProceso\u002Bnumero",
+          "items": [
+            "Desposte.dbo.Fechas_OrdeProduccion(@Fecha1,@Fecha2,@Gpp)",
+            "Aporta FechaOrden y numero v\u00E1lido",
+            "Cruza con #Produccion_Filtrada",
+            "Llaves: grupopuntoproceso, PuntoProceso, numero"
+          ]
+        },
+        {
+          "titulo": "CambiaCodigoChuletas",
+          "estiloCabecera": "secondary",
+          "joinLabel": "LEFT JOIN solo si @Gpp=14",
+          "items": [
+            "Desposte.dbo.CambiaCodigoChuletas c",
+            "Llaves: plantilla y Producto=CodigoInicial",
+            "Remapea CodigoInicial\u2192CodigoFinal en ttra=4"
+          ]
+        },
+        {
+          "titulo": "#Valida_CambioCodigo",
+          "estiloCabecera": "dark",
+          "joinLabel": "LEFT JOIN en rama @Gpp=14",
+          "items": [
+            "Deriva de #Ingresos_Plantilla1332 (ttra=13)",
+            "y #Salidas_Plantilla1332 (ttra=4)",
+            "INNER JOIN por PuntoProceso\u002Bplantilla\u002Bnumero\u002BProducto",
+            "Marca Cantidad para decidir remapeo"
+          ]
+        }
+      ]
+    },
+    "etapa2_transformacion": {
+      "titulo": "2. Transformaci\u00F3n",
+      "tarjetas": [
+        {
+          "titulo": "#Produccion_Filtrada",
+          "subbloques": [
+            {
+              "subtitulo": "Filtro base Tabla10",
+              "bullets": [
+                "Rango de fechas ampliado \u00B114 d\u00EDas",
+                "plantilla v\u00E1lida (no nula, no cero)",
+                "grupopuntoproceso = @Gpp"
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "#Ingresos_Plantilla1332 / #Salidas_Plantilla1332",
+          "subbloques": [
+            {
+              "subtitulo": "Separaci\u00F3n por ttra en plantilla 1332",
+              "bullets": [
+                "Ingresos: plantilla=1332 y ttra=13 (origen/insumo)",
+                "Salidas: plantilla=1332 y ttra=4 (resultado/producci\u00F3n)",
+                "Agrupa por PuntoProceso, plantilla, numero, Producto",
+                "Suma cantidad"
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "#Valida_CambioCodigo",
+          "subbloques": [
+            {
+              "subtitulo": "Cruce ingresos vs salidas",
+              "bullets": [
+                "INNER JOIN por PuntoProceso\u002Bplantilla\u002Bnumero\u002BProducto",
+                "Conserva Cantidad de salidas para comparar"
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "#Produccion_Fechas",
+          "subbloques": [
+            {
+              "subtitulo": "Rama @Gpp=14 (Chuletas)",
+              "bullets": [
+                "Remapea Producto si Cantidad\u003Csalida y ttra=4",
+                "Si plantilla=1332 y Producto=CodigoInicial y ttra=4 \u2192 CodigoFinal",
+                "LEFT JOIN CambiaCodigoChuletas y #Valida_CambioCodigo"
+              ]
+            },
+            {
+              "subtitulo": "Rama resto (Desposte)",
+              "bullets": [
+                "Sin remapeo de c\u00F3digo",
+                "Solo INNER JOIN con Fechas_OrdeProduccion",
+                "Conserva Producto original"
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "#Produccion_Fechas_Agrupado",
+          "subbloques": [
+            {
+              "subtitulo": "Consolidaci\u00F3n",
+              "bullets": [
+                "GROUP BY GPP, numero, FechaOrden, PuntoProceso, ttra",
+                "Incluye NombreTtra, Producto, ES, plantilla",
+                "Suma cantidadunidades y cantidad"
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "#Resultantes",
+          "subbloques": [
+            {
+              "subtitulo": "Salidas agregadas",
+              "bullets": [
+                "Filtra ttra=4 (resultado/producci\u00F3n)",
+                "Agrupa por GPP, numero, Producto, plantilla, PuntoProceso",
+                "Suma UnResultantes y CantidadResultante"
+              ]
+            }
+          ]
+        },
+        {
+          "titulo": "#CuentaProductos",
+          "subbloques": [
+            {
+              "subtitulo": "Conteo de c\u00F3digos repetidos",
+              "bullets": [
+                "Solo plantillas IN (1332,1333,1449)",
+                "Cuenta ocurrencias por Producto",
+                "Contador\u003E1 indica c\u00F3digo repetido"
+              ]
+            }
+          ]
+        }
+      ],
+      "nodoCentral": {
+        "titulo": "Ajuste de producci\u00F3n corregida",
+        "descripcion": "Si el producto se repite (Contador\u003E1) se descuentan las salidas resultantes de los ingresos",
+        "formula": "Un = cantidadunidades - ISNULL(UnResultantes,0) ; Kg = cantidad - ISNULL(CantidadResultante,0) cuando Contador\u003E1"
+      }
+    },
+    "etapa3_catalogos": {
+      "titulo": "3. Cat\u00E1logos y cruces maestros",
+      "tituloTarjeta": "Cruces con maestros",
+      "pasos": [
+        {
+          "caja": "CambiaCodigoChuletas",
+          "detalle": "Plantilla \u002B Producto=CodigoInicial \u2192 CodigoFinal",
+          "tipoJoin": "LEFT JOIN"
+        },
+        {
+          "caja": "Fechas_OrdeProduccion",
+          "detalle": "GPP \u002B PuntoProceso \u002B numero \u2192 FechaOrden",
+          "tipoJoin": "INNER JOIN"
+        },
+        {
+          "caja": "#Valida_CambioCodigo",
+          "detalle": "PuntoProceso\u002Bplantilla\u002Bnumero\u002BProducto \u2192 Cantidad",
+          "tipoJoin": "LEFT JOIN"
+        }
+      ],
+      "badges": [
+        "ttra 13 = Origen/Insumo",
+        "ttra 4 = Resultado/Producci\u00F3n",
+        "Plantilla 1332",
+        "Plantilla 1333",
+        "Plantilla 1449",
+        "GPP 14 = Chuletas"
+      ]
+    },
+    "etapa4_salida": {
+      "tituloTarjeta": "Resultado Final",
+      "columnas": [
+        "grupopuntoproceso",
+        "numero",
+        "FechaOrden",
+        "PuntoProceso",
+        "ttra",
+        "NombreTtra",
+        "Producto",
+        "ES",
+        "cantidadunidades",
+        "cantidad",
+        "plantilla",
+        "Contador",
+        "Un",
+        "Kg"
+      ],
+      "pieFiltro": "INSERT INTO Desposte.dbo.Temp_Produccion_Corregida (previa DELETE); LEFT JOIN #Resultantes y #CuentaProductos; sin WHERE/ORDER BY final"
+    }
+  }
+}

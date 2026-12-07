@@ -16,6 +16,7 @@ Api_Desposte/
 ├── AGENTS.md                     ← mismas reglas para otros agentes (siempre sincronizado con CLAUDE.md)
 ├── ESTRUCTURA_PROYECTO.md        ← este documento
 ├── PaletaFinanza_Industrial.json ← paleta de colores de los dashboards
+├── IniciarApiDesposte.bat        ← arranca la API en modo Production (doble clic)
 │
 ├── .agents/
 │   ├── rules/                    ← detalle de cada regla
@@ -31,8 +32,7 @@ Api_Desposte/
 ├── Guia_Proyecto_Nuevo/          ← cómo crear otro proyecto con esta misma base
 │
 ├── ApiDesposte/                  ← API .NET 10 (namespace ApiDesposte)
-│   ├── Program.cs                   CORS, protección de páginas en prueba, archivos estáticos, /api/health, puertos 8080/5000/5050/8085
-│   ├── appsettings.json             sin secretos (se leen de variables de entorno)
+│   ├── Program.cs                   CORS, protección de páginas en prueba, archivos estáticos, /api/health, puertos 8080/5000/5050/8085│   ├── appsettings.json             sin secretos (se leen de variables de entorno)
 │   ├── Controllers/                 un subdirectorio por fuente de datos
 │   │   ├── Excel/                      tablas de Excel en OneDrive
 │   │   ├── Sql/                        procedimientos de SQL Server (+ SpsController: documentación de SPs)
