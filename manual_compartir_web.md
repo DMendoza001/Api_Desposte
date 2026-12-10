@@ -77,7 +77,7 @@ app.UseCors("PermitirExcelWeb");
 app.MapControllers();
 
 // Configurar puertos de red accesibles externamente (0.0.0.0)
-int[] candidatePorts = { 8080, 5000, 5050, 8085 };
+int[] candidatePorts = { 8080, 5000 };
 foreach (int port in candidatePorts)
 {
     app.Urls.Add($"http://0.0.0.0:{port}");

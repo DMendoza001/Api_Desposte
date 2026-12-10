@@ -173,7 +173,7 @@ static bool IsPortAvailable(int port)
     }
 }
 
-int[] candidatePorts = { 8080, 5000, 5050, 8085 };
+int[] candidatePorts = [8080, 5000];
 bool anyBound = false;
 
 foreach (int port in candidatePorts)

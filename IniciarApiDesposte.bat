@@ -27,10 +27,12 @@ if "%AdminConfig__Pin%"=="" (
     echo.
 )
 
-rem En Production, Program.cs escucha solo en el puerto 8080
+rem Program.cs escucha en los puertos 8080 y 5000 (los que esten libres)
 echo Servidor iniciado en: http://%COMPUTERNAME%:8080
+echo Alternativo:          http://%COMPUTERNAME%:5000
 echo.
-echo Comparte esta URL con los usuarios
+echo Comparte la URL del puerto 8080 con los usuarios
+echo (revisa abajo los puertos que realmente quedaron en escucha)
 echo.
 echo ========================================
 echo Presiona CTRL+C para DETENER el servidor

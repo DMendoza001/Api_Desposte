@@ -32,7 +32,8 @@ Api_Desposte/
 ├── Guia_Proyecto_Nuevo/          ← cómo crear otro proyecto con esta misma base
 │
 ├── ApiDesposte/                  ← API .NET 10 (namespace ApiDesposte)
-│   ├── Program.cs                   CORS, protección de páginas en prueba, archivos estáticos, /api/health, puertos 8080/5000/5050/8085│   ├── appsettings.json             sin secretos (se leen de variables de entorno)
+│   ├── Program.cs                   CORS, protección de páginas en prueba, archivos estáticos, /api/health, puertos 8080/5000
+│   ├── appsettings.json             sin secretos (se leen de variables de entorno)
 │   ├── Controllers/                 un subdirectorio por fuente de datos
 │   │   ├── Excel/                      tablas de Excel en OneDrive
 │   │   ├── Sql/                        procedimientos de SQL Server (+ SpsController: documentación de SPs)
@@ -85,7 +86,7 @@ UseDefaultFiles(Docu_Paginas/)      "/" → "/index.html"
 UseStaticFiles(Docu_Paginas/)
 MapControllers()
 MapGet("/api/health")               { status, message, servidor, timestamp }
-Puertos: escucha en todos los libres de 8080, 5000, 5050, 8085
+Puertos: escucha en todos los libres de 8080, 5000
 ```
 
 La carpeta web se busca en `../Docu_Paginas` y, si no existe, en `./Docu_Paginas`.
